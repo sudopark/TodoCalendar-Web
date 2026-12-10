@@ -8,6 +8,7 @@ import type { LocalStorageContainer } from './local-storage/LocalStorageContaine
 export interface AuthFirebaseApi {
   signInWithGoogle(): Promise<void>
   signInWithApple(): Promise<void>
+  signInWithEmail(email: string, password: string): Promise<void>
   signOut(): Promise<void>
 }
 
@@ -33,6 +34,10 @@ export class AuthRepository {
 
   async signInWithApple(): Promise<void> {
     await this.deps.api.signInWithApple()
+  }
+
+  async signInWithEmail(email: string, password: string): Promise<void> {
+    await this.deps.api.signInWithEmail(email, password)
   }
 
   // ── 로그아웃 ──────────────────────────────────────────────────────

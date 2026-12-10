@@ -18,6 +18,7 @@ import type { HolidayItem } from '../../src/models/Holiday'
 const fakeApi: AuthFirebaseApi = {
   signInWithGoogle: async () => {},
   signInWithApple: async () => {},
+  signInWithEmail: async () => {},
   signOut: async () => {},
 }
 
@@ -88,6 +89,7 @@ describe('AuthRepository.signOut + LocalStorage wipe', () => {
     const disposeRacingApi: AuthFirebaseApi = {
       signInWithGoogle: async () => {},
       signInWithApple: async () => {},
+      signInWithEmail: async () => {},
       signOut: async () => {
         // AuthGuard unmount 가 dispose 를 부르는 상황 시뮬레이션
         await container.dispose()
