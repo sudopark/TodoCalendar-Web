@@ -17,6 +17,7 @@ import { useCurrentTodosCache } from '../../src/repositories/caches/currentTodos
 import { useForemostEventCache } from '../../src/repositories/caches/foremostEventCache'
 import { useCalendarEventsCache } from '../../src/repositories/caches/calendarEventsCache'
 import { useDoneTodosCache } from '../../src/repositories/caches/doneTodosCache'
+import { AuthError } from '../../src/domain/errors/AuthError'
 import type { AuthFirebaseApi } from '../../src/repositories/AuthRepository'
 import type { Account } from '../../src/stores/authStore'
 
@@ -30,6 +31,7 @@ function makeFakeFirebaseApi(overrides: Partial<AuthFirebaseApi> = {}): AuthFire
   return {
     signInWithGoogle: overrides.signInWithGoogle ?? vi.fn(async () => {}),
     signInWithApple: overrides.signInWithApple ?? vi.fn(async () => {}),
+    signInWithEmail: overrides.signInWithEmail ?? vi.fn(async () => {}),
     signOut: overrides.signOut ?? vi.fn(async () => {}),
   }
 }
@@ -87,6 +89,38 @@ describe('AuthRepository — signInWithApple', () => {
 
     // when / then
     await expect(repo.signInWithApple()).rejects.toThrow('auth/cancelled')
+  })
+})
+
+// ──────────────────────── signInWithEmail ────────────────────────
+
+describe('AuthRepository — signInWithEmail', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ account: null, loading: false })
+  })
+
+  it('이메일 로그인 성공 시 에러 없이 완료된다', async () => {
+    // given
+    const api = makeFakeFirebaseApi({ signInWithEmail: vi.fn(async () => {}) })
+    const repo = new AuthRepository({ api })
+
+    // when / then
+    await expect(repo.signInWithEmail('a@example.com', 'pw')).resolves.toBeUndefined()
+  })
+
+  it('이메일 로그인 실패 시 실패 사유가 그대로 전파된다', async () => {
+    // given
+    const api = makeFakeFirebaseApi({
+      signInWithEmail: vi.fn(async () => { throw new AuthError({ type: 'invalid_credentials' }) }),
+    })
+    const repo = new AuthRepository({ api })
+
+    // when
+    const error = await repo.signInWithEmail('a@example.com', 'wrong').catch(e => e)
+
+    // then
+    expect(error).toBeInstanceOf(AuthError)
+    expect((error as AuthError).reason.type).toBe('invalid_credentials')
   })
 })
 

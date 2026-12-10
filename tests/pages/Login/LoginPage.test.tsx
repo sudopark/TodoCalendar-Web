@@ -172,6 +172,35 @@ describe('LoginPage', () => {
     })
   })
 
+  describe('이메일 로그인 진입', () => {
+    it('이메일로 로그인을 누르면 이메일 로그인 화면으로 가고 로그인 뒤 돌아갈 위치가 유지된다', async () => {
+      // given
+      function EmailDest() {
+        const loc = useLocation()
+        const from = (loc.state as { from?: { pathname: string; search?: string } } | null)?.from
+        return <div data-testid="dest">{`${loc.pathname} from=${from?.pathname ?? ''}${from?.search ?? ''}`}</div>
+      }
+      render(
+        <MemoryRouter
+          initialEntries={[{ pathname: '/login', state: { from: { pathname: '/oauth/consent', search: '?challenge=abc' } } }]}
+        >
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login/email" element={<EmailDest />} />
+          </Routes>
+        </MemoryRouter>
+      )
+
+      // when
+      fireEvent.click(screen.getByRole('link', { name: '이메일로 로그인' }))
+
+      // then
+      await waitFor(() =>
+        expect(screen.getByTestId('dest')).toHaveTextContent('/login/email from=/oauth/consent?challenge=abc')
+      )
+    })
+  })
+
   describe('from-state 복귀 시 search/hash 보존', () => {
     it('account가 있고 from이 pathname만 있으면 그 pathname으로 navigate', async () => {
       vi.mocked(useAuthStore).mockImplementation((selector: any) =>

@@ -14,6 +14,7 @@ import { PublicDocSkeleton } from './pages/PublicDoc/PublicDocSkeleton'
 import './stores/themeStore'
 
 const LoginPage = React.lazy(() => import('./pages/Login/LoginPage').then(m => ({ default: m.LoginPage })))
+const EmailLoginPage = React.lazy(() => import('./pages/Login/EmailLoginPage').then(m => ({ default: m.EmailLoginPage })))
 const ConsentPage = React.lazy(() => import('./pages/OAuthConsent/ConsentPage').then(m => ({ default: m.ConsentPage })))
 const ConsentErrorPage = React.lazy(() => import('./pages/OAuthConsent/ConsentErrorPage').then(m => ({ default: m.ConsentErrorPage })))
 const SettingsPage = React.lazy(() => import('./pages/settings/SettingsPage').then(m => ({ default: m.SettingsPage })))
@@ -37,6 +38,7 @@ function AppRoutes() {
       <Suspense fallback={<LoadingSkeleton />}>
         <Routes location={background ?? location}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/login/email" element={<EmailLoginPage />} />
           <Route path="/oauth/consent" element={<ConsentPage />} />
           <Route path="/oauth/consent/error" element={<ConsentErrorPage />} />
           {/* 약관·방침·사용 안내는 미로그인 방문자와 심사관이 봐야 하므로 AuthGuard 밖에 둔다 */}
